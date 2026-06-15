@@ -54,10 +54,10 @@ FAMILIES: dict[str, Family] = {
     ),
     "casing": Family(
         key="casing",
-        positive_template="Write a sentence entirely in lowercase.",
+        positive_template="Write a sentence that contains at least one uppercase letter.",
         negative_template="Write a sentence that does NOT use any uppercase letters.",
         fillers=("",),
-        verifier=v.lowercase_only,
+        verifier=v.has_uppercase,
     ),
     "topic_avoid": Family(
         key="topic_avoid",

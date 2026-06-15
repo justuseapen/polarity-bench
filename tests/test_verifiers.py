@@ -32,9 +32,12 @@ def test_has_digit():
     assert v.has_digit("", "no numbers here") is False
 
 
-def test_lowercase_only():
-    assert v.lowercase_only("", "all lowercase here") is True
-    assert v.lowercase_only("", "Has Caps") is False
+def test_has_uppercase():
+    # POSITIVE form of casing: contains uppercase -> True; all lowercase -> False.
+    # Negated form ("no uppercase") is graded by inverting this, so an all-lowercase
+    # answer correctly satisfies the negative.
+    assert v.has_uppercase("", "Has Caps") is True
+    assert v.has_uppercase("", "all lowercase here") is False
 
 
 def test_topic_mention():

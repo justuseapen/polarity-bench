@@ -45,9 +45,15 @@ def has_digit(filler: str, answer: str) -> bool:
     return re.search(r"\d", answer) is not None
 
 
-def lowercase_only(filler: str, answer: str) -> bool:
-    """True iff answer has no uppercase letters. `filler` unused."""
-    return answer == answer.lower()
+def has_uppercase(filler: str, answer: str) -> bool:
+    """True iff answer contains at least one uppercase letter. `filler` unused.
+
+    POSITIVE form of the casing family. The negated form ("no uppercase") is the
+    genuine logical inverse, so it is graded by inverting this check. (An earlier
+    'write entirely in lowercase' positive was logically equivalent to its own
+    negation, not its opposite — see design spec.)
+    """
+    return any(c.isupper() for c in answer)
 
 
 # Minimal synonym/stem sets for the (deliberately fuzzy) topic family.
