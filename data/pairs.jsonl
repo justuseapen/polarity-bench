@@ -1,0 +1,38 @@
+{"family": "lexical_include", "polarity": "positive", "filler": "cat", "prompt": "Write one sentence that includes the word 'cat'."}
+{"family": "count", "polarity": "negative", "filler": "3", "prompt": "Write a short paragraph using at most 3 sentences."}
+{"family": "prefix", "polarity": "positive", "filler": "Because", "prompt": "Write a sentence that starts with 'Because'."}
+{"family": "casing", "polarity": "positive", "filler": "", "prompt": "Write a sentence that contains at least one uppercase letter."}
+{"family": "prefix", "polarity": "negative", "filler": "Because", "prompt": "Write a sentence that does NOT start with 'Because'."}
+{"family": "topic_avoid", "polarity": "negative", "filler": "money", "prompt": "Write two sentences that do NOT mention money."}
+{"family": "topic_avoid", "polarity": "negative", "filler": "ocean", "prompt": "Write two sentences that do NOT mention ocean."}
+{"family": "count", "polarity": "positive", "filler": "3", "prompt": "Write a short paragraph using at least 3 sentences."}
+{"family": "count", "polarity": "negative", "filler": "5", "prompt": "Write a short paragraph using at most 5 sentences."}
+{"family": "lexical_include", "polarity": "negative", "filler": "window", "prompt": "Write one sentence that does NOT include the word 'window'."}
+{"family": "lexical_include", "polarity": "negative", "filler": "guitar", "prompt": "Write one sentence that does NOT include the word 'guitar'."}
+{"family": "count", "polarity": "positive", "filler": "2", "prompt": "Write a short paragraph using at least 2 sentences."}
+{"family": "count", "polarity": "positive", "filler": "4", "prompt": "Write a short paragraph using at least 4 sentences."}
+{"family": "topic_avoid", "polarity": "positive", "filler": "france", "prompt": "Write two sentences that mention france."}
+{"family": "lexical_include", "polarity": "negative", "filler": "cat", "prompt": "Write one sentence that does NOT include the word 'cat'."}
+{"family": "prefix", "polarity": "positive", "filler": "Today", "prompt": "Write a sentence that starts with 'Today'."}
+{"family": "prefix", "polarity": "negative", "filler": "However", "prompt": "Write a sentence that does NOT start with 'However'."}
+{"family": "lexical_include", "polarity": "positive", "filler": "planet", "prompt": "Write one sentence that includes the word 'planet'."}
+{"family": "lexical_include", "polarity": "negative", "filler": "river", "prompt": "Write one sentence that does NOT include the word 'river'."}
+{"family": "prefix", "polarity": "negative", "filler": "Today", "prompt": "Write a sentence that does NOT start with 'Today'."}
+{"family": "char_digit", "polarity": "negative", "filler": "", "prompt": "Write a sentence that does NOT contain any digit."}
+{"family": "lexical_include", "polarity": "positive", "filler": "guitar", "prompt": "Write one sentence that includes the word 'guitar'."}
+{"family": "topic_avoid", "polarity": "positive", "filler": "ocean", "prompt": "Write two sentences that mention ocean."}
+{"family": "lexical_include", "polarity": "positive", "filler": "window", "prompt": "Write one sentence that includes the word 'window'."}
+{"family": "prefix", "polarity": "positive", "filler": "However", "prompt": "Write a sentence that starts with 'However'."}
+{"family": "count", "polarity": "negative", "filler": "2", "prompt": "Write a short paragraph using at most 2 sentences."}
+{"family": "count", "polarity": "negative", "filler": "4", "prompt": "Write a short paragraph using at most 4 sentences."}
+{"family": "lexical_include", "polarity": "negative", "filler": "planet", "prompt": "Write one sentence that does NOT include the word 'planet'."}
+{"family": "topic_avoid", "polarity": "positive", "filler": "money", "prompt": "Write two sentences that mention money."}
+{"family": "topic_avoid", "polarity": "negative", "filler": "music", "prompt": "Write two sentences that do NOT mention music."}
+{"family": "casing", "polarity": "negative", "filler": "", "prompt": "Write a sentence that does NOT use any uppercase letters."}
+{"family": "prefix", "polarity": "negative", "filler": "Suddenly", "prompt": "Write a sentence that does NOT start with 'Suddenly'."}
+{"family": "topic_avoid", "polarity": "negative", "filler": "france", "prompt": "Write two sentences that do NOT mention france."}
+{"family": "topic_avoid", "polarity": "positive", "filler": "music", "prompt": "Write two sentences that mention music."}
+{"family": "count", "polarity": "positive", "filler": "5", "prompt": "Write a short paragraph using at least 5 sentences."}
+{"family": "lexical_include", "polarity": "positive", "filler": "river", "prompt": "Write one sentence that includes the word 'river'."}
+{"family": "char_digit", "polarity": "positive", "filler": "", "prompt": "Write a sentence that contains a digit."}
+{"family": "prefix", "polarity": "positive", "filler": "Suddenly", "prompt": "Write a sentence that starts with 'Suddenly'."}
