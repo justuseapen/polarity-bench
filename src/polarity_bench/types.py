@@ -22,6 +22,7 @@ class GenResult:
     model: str
     answer: str
     status: str          # "ok" | "generation_failed"
+    error: str = ""      # exception text when status == "generation_failed"
 
 
 @dataclass(frozen=True)

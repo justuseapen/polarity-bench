@@ -32,3 +32,4 @@ def test_generate_one_records_failure_without_raising():
     res = generate_one(client, "claude-haiku-4-5-20251001", spec)
     assert res.status == "generation_failed"
     assert res.answer == ""
+    assert "boom" in res.error  # error text preserved for diagnosis

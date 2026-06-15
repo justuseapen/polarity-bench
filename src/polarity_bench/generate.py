@@ -9,5 +9,6 @@ def generate_one(client, model: str, spec: ConstraintSpec) -> GenResult:
     try:
         answer = client.complete(model, spec.prompt)
         return GenResult(spec=spec, model=model, answer=answer, status="ok")
-    except Exception:
-        return GenResult(spec=spec, model=model, answer="", status="generation_failed")
+    except Exception as e:
+        return GenResult(spec=spec, model=model, answer="", status="generation_failed",
+                         error=f"{type(e).__name__}: {e}")

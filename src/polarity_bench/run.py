@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+import sys
+from collections import Counter
 from pathlib import Path
 
 from .families import grade
@@ -27,9 +29,12 @@ def _grade_row(gen) -> GradedRow:
 def run_experiment(client, models, seed=0, out_path="data/results.jsonl") -> list[GradedRow]:
     specs = build_specs(seed=seed)
     rows: list[GradedRow] = []
+    first_error = ""
     for model in models:
         for spec in specs:
             gen = generate_one(client, model, spec)
+            if gen.status == "generation_failed" and not first_error:
+                first_error = gen.error
             rows.append(_grade_row(gen))
 
     out = Path(out_path)
@@ -41,6 +46,13 @@ def run_experiment(client, models, seed=0, out_path="data/results.jsonl") -> lis
                 "model": r.model, "prompt": r.prompt, "answer": r.answer,
                 "passed": r.passed, "status": r.status, "seed": seed,
             }) + "\n")
+
+    counts = Counter(r.status for r in rows)
+    print(f"wrote {len(rows)} rows to {out} | status: {dict(counts)}", file=sys.stderr)
+    failed = counts.get("generation_failed", 0)
+    if failed:
+        print(f"WARNING: {failed}/{len(rows)} rows failed generation. "
+              f"First error: {first_error}", file=sys.stderr)
     return rows
 
 
