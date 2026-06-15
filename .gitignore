@@ -15,3 +15,5 @@ venv/
 # Run outputs (raw data committed deliberately, not via wildcard)
 *.log
 .DS_Store
+# throwaway smoke-test outputs are never committed
+data/smoke.jsonl
