@@ -61,8 +61,10 @@ before assertions":
    letter"). General rule now recorded in the spec: *a family is only
    inversion-gradeable if its two prompts are true logical opposites.*
 
-2. **Output chrome confounded the verifiers.** 48/114 raw answers were wrapped
-   in preambles ("Here is a sentence that starts with…") or markdown. This
+2. **Output chrome confounded the verifiers.** 48/114 raw answers in the first
+   (discarded) run were wrapped in preambles ("Here is a sentence that starts
+   with…") or markdown — those raw outputs are not committed; the figure is from
+   that pre-fix run. This
    caused false-negatives in `prefix` (the sentence was correct, behind the
    chrome) and let `topic_avoid` echo the forbidden word in its own
    meta-sentence. Fixed at the source with a fixed system prompt
