@@ -11,6 +11,16 @@ MODELS = {
     "opus": "claude-opus-4-8",
 }
 
+# Applied identically to every call so the deterministic verifiers grade the
+# constraint, not output chrome. Without it, models wrap answers in preambles
+# ("Here is a sentence that starts with...") and markdown, which caused false
+# negatives in `prefix` and let `topic_avoid` echo the forbidden word in its
+# own meta-sentence. Part of the methodology — pinned here, not a per-call knob.
+SYSTEM_PROMPT = (
+    "Output only the requested text. Do not add any preamble, explanation, "
+    "labels, quotation marks, or markdown formatting. Respond with the answer itself."
+)
+
 
 class AnthropicClient:
     def __init__(self, api_key: str | None = None, max_retries: int = 3):
@@ -25,6 +35,7 @@ class AnthropicClient:
                 msg = self._c.messages.create(
                     model=model,
                     max_tokens=512,
+                    system=SYSTEM_PROMPT,
                     messages=[{"role": "user", "content": prompt}],
                 )
                 return "".join(b.text for b in msg.content if b.type == "text")
