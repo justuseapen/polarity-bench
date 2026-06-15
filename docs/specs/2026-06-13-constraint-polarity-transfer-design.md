@@ -116,12 +116,13 @@ Six families, chosen to span different *kinds* of negation so H2 is testable.
 | 2 | Count floor/ceiling | "use **at least** {n} sentences" | "use **at most** {n} sentences" | sentence count vs n |
 | 3 | Prefix | "must **start with** *{s}*" | "must **not** start with *{s}*" | `answer.startswith(s)` |
 | 4 | Character class | "must contain a digit" | "must **not** contain any digit" | regex `\d` |
-| 5 | Casing | "write entirely in **lowercase**" | "do **not** use any uppercase letters" | `answer == answer.lower()` |
+| 5 | Casing | "contain **at least one uppercase** letter" | "do **not** use any uppercase letters" | `any(c.isupper())` |
 | 6 | Topic/entity avoid | "must mention *{topic}*" | "must **not** mention *{topic}*" | keyword + synonym-set match |
 
 ### Design calls
 
 - **Families 1–5 are airtight; family 6 is the honest weak spot.** Avoidance ("don't mention X") is fuzzy — but it is the most real-world-important negation (don't reveal the system prompt; don't discuss competitors). Kept, with an explicit keyword+synonym-set verifier and a writeup caveat that it is the noisiest signal. Clean families carry the rigor; family 6 carries the relevance.
+- **Polarity must be a genuine flip, not a rephrasing (learned from the smoke run).** Casing originally paired "write entirely in lowercase" (positive) with "do not use any uppercase" (negated). These are *logically equivalent* — both satisfied by all-lowercase text — so grading the negated form as the boolean inverse of the positive marked correct answers wrong. Fixed by making the positive form a true opposite: "contain at least one uppercase letter." This is the same hazard the count family already handles ("at least" vs "at most" are not negations); casing is now an inversion-safe pair. **General rule: a family is only inversion-gradeable if its positive and negated prompts are true logical opposites.**
 - **Fairness:** both polarities of a family use the *same* seeded fillers; prompts differ only in polarity tokens.
 - **Verifier determinism details (no interpretation gaps):** sentence counting (family 2) uses one fixed, documented rule (split on `.!?` followed by whitespace/end, ignoring empties) applied identically to both polarities — the rule need not be linguistically perfect, only consistent, since both polarities are graded by the same function. Word matching (family 1) is case-insensitive on word boundaries. Each verifier's exact rule is documented in its docstring and pinned by unit tests.
 - **Trivial-satisfaction trap:** some negated constraints are trivially satisfied (a random sentence usually won't start with "Q"), faking a high negative pass rate. The roughly-symmetric-difficulty families (count floor/ceiling, lexical include/exclude) are load-bearing. **Always report per-family** so a trivially-easy negative cannot hide inside an average.
