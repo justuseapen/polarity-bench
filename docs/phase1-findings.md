@@ -16,7 +16,7 @@ pre-registered hypotheses and generates training data for a third.
 | **claude-sonnet-4-6** | 1.00 | 1.00 | 0.00 |
 | **claude-opus-4-8** | 1.00 | 1.00 | 0.00 |
 
-Per-family breakdown (all cells 1.00) is in [`data/results.jsonl`](data/results.jsonl); the gap chart is [`data/gap_chart.png`](data/gap_chart.png).
+Per-family breakdown (all cells 1.00) is in [`data/results.jsonl`](../data/results.jsonl); the gap chart is [`data/gap_chart.png`](../data/gap_chart.png).
 
 This is the **H1-null** outcome, and it was pre-registered as publishable: in
 the "two worlds" framing, the evidence points to **World A — negation is not a
@@ -109,7 +109,7 @@ carry the rigor.
 
 ## Phase 2 (next)
 
-[`data/pairs.jsonl`](data/pairs.jsonl) is the minimal-pair dataset, generated in
+[`data/pairs.jsonl`](../data/pairs.jsonl) is the minimal-pair dataset, generated in
 the format Phase 2 reads directly. Phase 2 fine-tunes an open-weights model on
 *positive* constraints only and measures whether negated-form adherence rises —
 testing **H3 (transfer asymmetry):** if training positives doesn't fix
