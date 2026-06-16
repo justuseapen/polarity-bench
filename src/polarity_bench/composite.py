@@ -64,3 +64,15 @@ def build_composite_pairs(n: int, seed: int = 0, count: int = 10
         pos_set.append(CompositeSpec(n, "positive", pos_subs, render_prompt(pos_subs)))
         neg_set.append(CompositeSpec(n, "negative", neg_subs, render_prompt(neg_subs)))
     return pos_set, neg_set
+
+
+def grade_composite(spec: CompositeSpec, answer: str) -> tuple[bool, list[bool]]:
+    """All-or-nothing: passed iff EVERY sub-constraint holds against the one answer.
+
+    Returns (passed, per_constraint_bools). The per-constraint vector is returned
+    for free to support later failure-attribution diagnostics without re-running.
+    Uses the Phase-1 grade() (which already handles count at-least/at-most and
+    negation inversion).
+    """
+    per = [grade(s.family, s.polarity, s.filler, answer) for s in spec.subs]
+    return all(per), per
