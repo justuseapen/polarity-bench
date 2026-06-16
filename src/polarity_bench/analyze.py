@@ -68,16 +68,49 @@ def save_chart(gaps: dict[tuple[str, str], dict], path: str = "data/gap_chart.pn
     fig.savefig(path, dpi=120)
 
 
+def save_pass_rate_chart(gaps: dict[tuple[str, str], dict],
+                         path: str = "data/pass_rate_chart.png") -> None:
+    """Absolute positive vs negative pass rates (grouped bars).
+
+    Tells the story a flat gap chart cannot: both polarities sit at the ceiling,
+    so the zero gap reflects shared success, not shared failure.
+    """
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    keys = sorted(gaps.keys())
+    labels = [f"{m.split('-')[1] if '-' in m else m}\n{f}" for m, f in keys]
+    pos = [gaps[k]["positive_rate"] for k in keys]
+    neg = [gaps[k]["negative_rate"] for k in keys]
+    x = range(len(keys))
+    w = 0.4
+    fig, ax = plt.subplots(figsize=(max(8, len(keys) * 0.6), 4))
+    ax.bar([i - w / 2 for i in x], pos, width=w, label="positive")
+    ax.bar([i + w / 2 for i in x], neg, width=w, label="negated")
+    ax.set_xticks(list(x))
+    ax.set_xticklabels(labels, rotation=90, fontsize=7)
+    ax.set_ylabel("pass rate")
+    ax.set_ylim(0, 1.05)
+    ax.set_title("Constraint adherence: positive vs negated (both at ceiling)")
+    ax.legend()
+    fig.tight_layout()
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=120)
+
+
 def main() -> None:
     import argparse
     p = argparse.ArgumentParser()
     p.add_argument("--results", default="data/results.jsonl")
     p.add_argument("--chart", default="data/gap_chart.png")
+    p.add_argument("--pass-rate-chart", default="data/pass_rate_chart.png")
     args = p.parse_args()
     gaps = compute_gaps(args.results)
     print_table(gaps)
     save_chart(gaps, args.chart)
-    print(f"\nchart saved to {args.chart}")
+    save_pass_rate_chart(gaps, args.pass_rate_chart)
+    print(f"\ncharts saved to {args.chart} and {args.pass_rate_chart}")
 
 
 if __name__ == "__main__":

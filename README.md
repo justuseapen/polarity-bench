@@ -1,138 +1,104 @@
 # polarity-bench
 
-**Does a model's ability to follow a *positive* constraint ("include the word *cat*") carry over to its *negated* form ("do **not** include the word *cat*") — or is handling negation a separable skill?**
+**Is following a *negated* instruction ("do **not** include the word *cat*") a separate skill from following its *positive* twin ("include the word *cat*") — or does one come free with the other?**
 
-This is Phase 1: an API-only eval over current frontier Claude models, plus the
-minimal-pair dataset that Phase 2 (fine-tuning) will reuse. It tests two
-pre-registered hypotheses and generates training data for a third.
+polarity-bench is a small, rigorous, fully-reproducible eval that answers this for
+current frontier models. It uses **minimal pairs** (positive and negated prompts that
+differ *only* in polarity) and **deterministic verifiers** (regex / count / parse — no
+LLM-as-judge), so every number has objective ground truth and a clone reproduces it.
 
-## TL;DR finding
+## Headline finding
 
-**At the difficulty level current frontier models operate at, there is no measurable polarity gap.** Haiku 4.5, Sonnet 4.6, and Opus 4.8 satisfy both the positive and the negated form of every constraint family at 100% (n=38 minimal-pair prompts per model, single seed).
+**Frontier Claude handles negation as well as affirmation — in isolation and under
+compositional load.** Two phases, two pre-registered nulls, same answer:
 
-| | positive | negated | gap |
-|---|---|---|---|
-| **claude-haiku-4-5** | 1.00 | 1.00 | 0.00 |
-| **claude-sonnet-4-6** | 1.00 | 1.00 | 0.00 |
-| **claude-opus-4-8** | 1.00 | 1.00 | 0.00 |
+| Phase | Question | Result |
+|---|---|---|
+| **[Phase 1](docs/phase1-findings.md)** | single constraints, 6 families × 2 polarities | gap **0.00** — no polarity gap |
+| **[Phase 2](docs/phase2-findings.md)** | stack N=1→5 constraints per prompt | gap **0.00** at every N — no compositional gap |
 
-Per-family breakdown (all cells 1.00) is in [`data/results.jsonl`](data/results.jsonl); the gap chart is [`data/gap_chart.png`](data/gap_chart.png).
+Across Haiku 4.5, Sonnet 4.6, and Opus 4.8, positive and negated constraints are
+satisfied at the same (ceiling) rate. In the "two worlds" framing this is **World A:
+negation is not a separable skill** — at the difficulty current models operate at.
 
-This is the **H1-null** outcome, and it was pre-registered as publishable: in
-the "two worlds" framing, the evidence points to **World A — negation is not a
-separable skill** *for these models at this difficulty.* That last clause is
-load-bearing; see [Caveats](#caveats-read-before-citing-this).
+![positive vs negated adherence, both at ceiling](data/pass_rate_chart.png)
 
-## Why this is a real result and not just "easy constraints"
+Both phases pre-registered the null as a valid, publishable outcome. The value is the
+*method and the rigor*, not a flashy gap: this is what a clean negative result looks
+like when you build the controls to trust it.
 
-A 100%-across-the-board table invites the obvious objection: *the constraints
-were trivial, so of course there's no gap.* The data argues against the trivial
-reading on one axis:
+## Why trust the null (the part most evals skip)
 
-- The **count** family ("write *at most* N sentences" vs "*at least* N") is the
-  load-bearing symmetric control — its two polarities are **not** logical
-  inverses, so a model can't pass both by accident. The models hit the boundary
-  *precisely*: asked for "at most N" they wrote exactly N for every N in
-  {2,3,4,5} — tracking the constraint, not getting lucky:
+A table of all-1.00 invites the obvious objection — *the constraints were trivial.*
+Three things guard against that:
 
-  ```python
-  from polarity_bench.verifiers import count_sentences; import json
-  rows = [json.loads(l) for l in open("data/results.jsonl")]
-  print(sorted({(r["filler"], count_sentences(r["answer"]))
-                for r in rows if r["family"]=="count" and r["polarity"]=="negative"}))
-  # -> [('2', 2), ('3', 3), ('4', 4), ('5', 5)]
-  ```
+- **Minimal-pair control.** Positive and negated prompts share family, fillers, and
+  verifier; only polarity tokens differ. Any gap would be attributable to polarity, not
+  phrasing.
+- **Non-trivial constraints, proven.** The `count` family asks for "at most N
+  sentences"; models hit the boundary *exactly* (N, not fewer) — they're tracking the
+  constraint, not getting lucky.
+- **Every anomaly was chased to ground.** Smoke runs caught real bugs before the
+  headline spend (a logically-degenerate constraint pair; output "chrome" that fooled a
+  verifier). In Phase 2, all 6/300 failures traced to one deliberately-fuzzy family's
+  keyword verifier, not to model behavior — documented, not hidden.
 
-So within this band, the constraints are non-trivial *and* the gap is zero. The
-honest statement is: **the polarity gap, if it exists for these models, lives at
-a higher difficulty than these six families probe.** That is exactly the signal
-Phase 2 is built to chase.
+Honest caveats (ceiling effect, small per-cell n, the noisy `topic_avoid` family) are
+spelled out in each phase's findings doc.
 
-## Two bugs the run caught (methodology notes)
+## Repo tour
 
-Both were found by smoke-testing before the full spend — receipts for "evidence
-before assertions":
-
-1. **Degenerate minimal pair (casing).** The original casing pair was
-   *positive* = "write entirely in lowercase," *negated* = "don't use
-   uppercase" — which are **logically equivalent**, not opposites. Grading the
-   negated form as the boolean inverse marked correct answers wrong. Fixed by
-   making the positive a true opposite ("contain at least one uppercase
-   letter"). General rule now recorded in the spec: *a family is only
-   inversion-gradeable if its two prompts are true logical opposites.*
-
-2. **Output chrome confounded the verifiers.** 48/114 raw answers in the first
-   (discarded) run were wrapped in preambles ("Here is a sentence that starts
-   with…") or markdown — those raw outputs are not committed; the figure is from
-   that pre-fix run. This
-   caused false-negatives in `prefix` (the sentence was correct, behind the
-   chrome) and let `topic_avoid` echo the forbidden word in its own
-   meta-sentence. Fixed at the source with a fixed system prompt
-   (`client.SYSTEM_PROMPT`) instructing answer-only output; re-ran the full
-   sweep. Without this fix the headline numbers were wrong (e.g. Sonnet's
-   positive-`prefix` rate read 0.25 — pure artifact).
-
-## The six constraint families
-
-Chosen to span different *kinds* of negation, so "the gap is general" (H2) is
-testable rather than a property of one constraint.
-
-| Family | Positive | Negated | Verifier |
-|---|---|---|---|
-| lexical_include | include the word *{w}* | do **not** include *{w}* | word-boundary match |
-| count | **at least** {n} sentences | **at most** {n} sentences | sentence count vs n |
-| prefix | **start with** *{s}* | do **not** start with *{s}* | `startswith` |
-| char_digit | contain a digit | contain **no** digit | regex `\d` |
-| casing | contain an uppercase letter | use **no** uppercase | `any(isupper())` |
-| topic_avoid | mention *{topic}* | do **not** mention *{topic}* | keyword + synonym set |
-
-Verifiers are deterministic (regex/count/parse) — **no LLM-judge.** Each family's
-two polarities share seeded fillers and differ only in polarity tokens (the
-minimal-pair control). `topic_avoid` is the deliberately-fuzzy family (avoidance
-is hard to verify exactly); it's reported alongside the airtight ones, which
-carry the rigor.
-
-## Caveats (read before citing this)
-
-- **Ceiling effect is the live threat.** All-1.00 means the benchmark cannot
-  *resolve* a gap smaller than its difficulty floor. The result is "no gap at
-  this difficulty," **not** "no gap anywhere." Harder constraints (longer
-  outputs, compositional constraints, rarer fillers, adversarial phrasings) may
-  surface one.
-- **n is small and single-seed.** 38 prompts/model, seed 0. Enough to detect a
-  large gap, not enough for tight per-family confidence intervals. Multi-seed +
-  more fillers would tighten this.
-- **`topic_avoid` is the noisiest family** by design — its verifier is a
-  keyword/synonym substring match, not semantic.
-- **Inference-time only.** This says nothing yet about whether *training* on
-  positives transfers to negatives — that is H3, and it requires fine-tuning.
-
-## Phase 2 (next)
-
-[`data/pairs.jsonl`](data/pairs.jsonl) is the minimal-pair dataset, generated in
-the format Phase 2 reads directly. Phase 2 fine-tunes an open-weights model on
-*positive* constraints only and measures whether negated-form adherence rises —
-testing **H3 (transfer asymmetry):** if training positives doesn't fix
-negatives, polarity is a separable skill. Given the Phase-1 null, Phase 2 will
-also need to **raise difficulty until a baseline gap exists to close.**
+```
+src/polarity_bench/
+  verifiers.py      deterministic ground-truth checks (pure, no network)
+  families.py       6 constraint families + grade() (handles polarity + count special case)
+  pairs.py          seeded single-constraint builder
+  composite.py      Phase 2: N-constraint minimal-pair composites + all-or-nothing grader
+  client.py         Anthropic wrapper + chrome-stripping system prompt
+  generate.py       the only network unit
+  run.py            Phase 1 driver
+  ladder.py         Phase 2 driver (gap vs N)
+  ablations.py      Phase 2 negation stressors (depth / distractor / length)
+  analyze.py        Phase 1 gap table + charts
+  analyze_ladder.py Phase 2 gap(N) curve + chart
+data/               committed raw results, charts, and the pairs dataset
+docs/
+  phase1-findings.md, phase2-findings.md     the writeups
+  specs/            pre-registered designs (hypotheses fixed before runs)
+tests/              32 tests; verifiers are pure so the suite needs no API key
+```
 
 ## Reproduce
 
 ```bash
 python -m venv .venv && .venv/bin/pip install -e .
+.venv/bin/python -m pytest                 # 32 tests, no API key needed
+
 export ANTHROPIC_API_KEY=sk-ant-...        # never written to a file in this repo
 
-# regenerate the Phase 2 dataset (free, no network)
-python -c "from polarity_bench.pairs import build_specs, write_pairs; write_pairs(build_specs(0), 'data/pairs.jsonl')"
+# Phase 1: 3 models × 6 families × 2 polarities (~$15-25)
+.venv/bin/python -m polarity_bench.run \
+  --models claude-haiku-4-5-20251001 claude-sonnet-4-6 claude-opus-4-8
+.venv/bin/python -m polarity_bench.analyze
 
-# full run: 3 models x 38 prompts = 114 calls (~$15-25, Opus dominates)
-python -m polarity_bench.run \
-  --models claude-haiku-4-5-20251001 claude-sonnet-4-6 claude-opus-4-8 \
-  --out data/results.jsonl
-
-# gap table + chart
-python -m polarity_bench.analyze --results data/results.jsonl --chart data/gap_chart.png
+# Phase 2: compositional ladder, N=1..5 (~$25-45) + ablations
+.venv/bin/python -m polarity_bench.ladder \
+  --models claude-haiku-4-5-20251001 claude-sonnet-4-6 claude-opus-4-8 --levels 1 2 3 4 5 --count 10
+.venv/bin/python -m polarity_bench.ablations --model claude-sonnet-4-6
+.venv/bin/python -m polarity_bench.analyze_ladder
 ```
 
-Seeded and deterministic; the verifiers are pure (no network) and unit-tested
-(`pytest`). Design spec and implementation plan live in `docs/`.
+Seeded throughout; verifiers are pure and unit-tested.
+
+## What's next
+
+Both phases agree negation is robust at this difficulty, so a fine-tune *transfer* test
+has no baseline gap to close yet. A future phase would first find a regime where a gap
+exists — same-family composition, much longer outputs, or an open-weights model that
+genuinely fails negation — then test whether training positives fixes negatives. The
+Phase 2 apparatus (composite builder + all-or-nothing grader + per-constraint
+attribution) is the tool for finding that regime.
+
+## License
+
+[Apache-2.0](LICENSE). Copyright 2026 Justus Eapen.

@@ -6,7 +6,7 @@ constraints in one prompt (N=1→5) and asks whether negated constraints degrade
 than positive ones as the load grows.
 
 Design spec: `docs/specs/2026-06-15-compositional-negation-ladder-design.md`.
-Builds on Phase 1 (`README.md`).
+Builds on Phase 1 ([`phase1-findings.md`](phase1-findings.md)).
 
 ## TL;DR finding
 
